@@ -1,0 +1,16 @@
+{
+  "name": "Familienplaner",
+  "short_name": "Planer",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#F3EBDD",
+  "theme_color": "#F3EBDD",
+  "icons": [
+    {
+      "src": "img/icons/haus.webp",
+      "sizes": "144x144",
+      "type": "image/webp"
+    }
+  ]
+}
