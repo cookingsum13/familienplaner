@@ -5,7 +5,7 @@ Ein Familienplaner für ein Wand-Tablet (Galaxy Tab A 10.1, SM-T510) und ein kle
 - **Wand-Tablet:** `https://cookingsum13.github.io/familienplaner/`
 - **Bad-Tablet:** `https://cookingsum13.github.io/familienplaner/#bad`
 
-Auf den Tablets läuft die Seite im Vollbild in Fully Kiosk Browser. Updates kommen automatisch beim nächsten Neuladen.
+Auf den Tablets läuft der Planer als eigene Android-App mit Sperre (siehe [android/README.md](android/README.md)). Jede Änderung hier erzeugt eine neue App-Version, die sich die Tablets von selbst holen. Im Browser lässt sich die Oberfläche weiterhin unter den Adressen oben testen.
 
 ## Stand
 
@@ -19,6 +19,7 @@ Aktuell ist das der Prototyp mit Beispieldaten. Alles wird nur im Browser des je
 | `css/app.css` | Gestaltung, Farben Sand, Salbei und Nacht |
 | `js/app.js` | die ganze App: Profile, Kalender, Einkauf, Essen, Stundenplan, Routinen, Sterne, Bad-Ansicht |
 | `img/icons/` | Bilder (Fluent 3D), ein Bild pro Stichwort |
+| `android/` | die Android-App: Vollbild, Sperre, Autostart, Alexa, Updates |
 
 ## Geplant
 
