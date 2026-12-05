@@ -1,0 +1,75 @@
+name: Android-App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Signierschlüssel holen
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.FP_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "file=$RUNNER_TEMP/release.p12" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Kein Signierschlüssel hinterlegt (Secret FP_KEYSTORE_B64). Es entsteht nur eine Test-Version ohne Updates."
+          fi
+
+      - name: App bauen
+        working-directory: android
+        env:
+          FP_VERSION_CODE: ${{ github.run_number }}
+          FP_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
+          FP_KEYSTORE_PASSWORD: ${{ secrets.FP_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$FP_KEYSTORE_FILE" ]; then
+            ./gradlew --no-daemon assembleRelease
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
+
+      - name: APK einsammeln
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/*/*.apk out/
+          mv out/*.apk "out/familienplaner-${{ github.run_number }}.apk"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: familienplaner-${{ github.run_number }}
+          path: out/*.apk
+
+      - name: Neue Version für die Tablets veröffentlichen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.key.outputs.file != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/*.apk \
+            --target "${{ github.sha }}" \
+            --title "Familienplaner 1.0.${{ github.run_number }}" \
+            --notes "Automatisch gebaut. Die Tablets holen sich diese Version von selbst."

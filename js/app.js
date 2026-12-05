@@ -420,7 +420,7 @@ function vSettings(){
     <div class="profiles">${PEOPLE.map(p=>`<div class="ptile" style="cursor:default">${av(p,96)}${p.name}
       <label class="chip sm" style="cursor:pointer">Foto wählen<input type="file" accept="image/*" data-a="photo" data-p="${p.id}" hidden></label>
       ${S.photos[p.id]?`<button class="chip sm" data-a="rmphoto" data-p="${p.id}">Bild zurücksetzen</button>`:''}</div>`).join('')}</div></section>
-  <div class="tiles"><button class="tile slim" data-a="go" data-v="redit">${ic('zaehne')}Routinen einstellen</button><button class="tile slim" data-a="go" data-v="stars">${ic('geschenk')}Sterne & Belohnungen</button><button class="tile slim" data-a="go" data-v="school">${ic('turnbeutel')}Mitnehmen-Sachen</button><button class="tile slim" data-a="reset">${ic('uhr')}Beispiel neu laden</button></div>`;
+  <div class="tiles"><button class="tile slim" data-a="go" data-v="redit">${ic('zaehne')}Routinen einstellen</button><button class="tile slim" data-a="go" data-v="stars">${ic('geschenk')}Sterne & Belohnungen</button><button class="tile slim" data-a="go" data-v="school">${ic('turnbeutel')}Mitnehmen-Sachen</button><button class="tile slim" data-a="reset">${ic('uhr')}Beispiel neu laden</button>${window.FPNative?`<button class="tile slim" data-a="native">${ic('zahnrad')}Tablet-Einstellungen</button>`:''}</div>`;
 }
 function alexaOv(){
   return `<div class="wiz" style="max-width:640px"><div class="row"><button class="pill" data-a="closeov">${ic('zurueck')}<span class="lbl">Zurück zum Planer</span></button></div>
@@ -440,7 +440,7 @@ function render(){
 }
 function go(v){
   if(v==='newev'){startWiz();return}
-  if(v==='alexa'){ui.ov={t:'alexa'};render();return}
+  if(v==='alexa'){if(window.FPNative){FPNative.openAlexa();return}ui.ov={t:'alexa'};render();return}
   if(v==='meals')ui.mealTab='home';
   ui.view=v;window.scrollTo(0,0);render();
 }
@@ -459,6 +459,7 @@ document.addEventListener('click',ev=>{
     case 'pinkey':{const o=ui.ov;o.err=false;if(d.k==='⌫')o.v=o.v.slice(0,-1);else if(o.v.length<4)o.v+=d.k;
       if(o.v.length===4){if(o.v===S.pin){ui.person=o.pid;ui.filter='mine';ui.view='menu';ui.ov=null}else{o.v='';o.err=true}}render();break}
     case 'home':ui.person=null;ui.view='home';ui.ov=null;render();break;
+    case 'native':{if(window.FPNative)FPNative.adminMenu();break}
     case 'back':{const sub={redit:'settings'};ui.view=sub[ui.view]||(ui.person&&ui.view!=='menu'?'menu':'home');if(ui.view==='home')ui.person=null;render();break}
     case 'overview':ui.filter='all';ui.view='cal';render();break;
     case 'go':go(d.v);break;
